@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeopardy Game - Pré-Game</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pregame.css">
+</head>
+<body>
+
+<h1>Jeopardy Game</h1>
+
+<div class="team-selection">
+  <div class="team" id="team1">
+    <h2>Équipe 1</h2>
+    <ul id="team1Players"></ul>
+    <button onclick="joinTeam(1)">Rejoindre Équipe 1</button>
+  </div>
+  <div class="team" id="team2">
+    <h2>Équipe 2</h2>
+    <ul id="team2Players"></ul>
+    <button onclick="joinTeam(2)">Rejoindre Équipe 2</button>
+  </div>
+</div>
+
+<div class="start-game">
+  <button id="startGameBtn">Démarrer la Partie</button>
+</div>
+
+<script src="js/pregame.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEOPARDIEUX</title>
+</head>
+<body>
+
+<h1>JEOPARDIEUX</h1>
+<div class="scoreboard">
+  <div class="score">Équipe 1 : <span id="score1">0</span></div>
+  <div class="score">Équipe 2 : <span id="score2">0</span></div>
+</div>
+
+<div id="currentTeamDisplay" style="text-align:center; font-size:1.5em; margin-bottom:20px;">
+  Au tour de l'équipe <span id="currentTeamText">1</span>
+</div>
+
+<div class="board" id="board"></div>
+
+<!-- Modal Question -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <span class="close" id="closeModal">&times;</span>
+    <h2 id="modalCategory"></h2>
+    <p id="modalText"></p>
+    <div class="media" id="modalMedia"></div>
+    <div>
+      <button id="correctBtn">Correct</button>
+      <button id="wrongBtn">Wrong</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Exemple de questions
+const categories = [
+  {name: "Histoire", questions: [
+    {points:1, text:"Qui a découvert l'Amérique ?", media:null},
+    {points:3, text:"D'où vient ce clip historique ?", media:"video.mp4"},
+    {points:5, text:"Événement le plus important du 20e siècle ?", media:null}
+  ]},
+  {name: "Science", questions: [
+    {points:1, text:"Formule de l'eau ?", media:null},
+    {points:3, text:"Écoutez ce son et devinez l'expérience.", media:"audio.mp3"},
+    {points:5, text:"Expliquez la relativité restreinte.", media:null}
+  ]},
+  {name: "Culture Pop", questions: [
+    {points:1, text:"Qui chante cette chanson ?", media:null},
+    {points:3, text:"D'où vient ce clip ?", media:"video.mp4"},
+    {points:5, text:"Analyse de ce film culte.", media:null}
+  ]},
+  {name: "Géographie", questions: [
+    {points:1, text:"Capitale de la France ?", media:null},
+    {points:3, text:"Montagne la plus haute d'Europe ?", media:null},
+    {points:5, text:"Expliquez le phénomène climatique X.", media:null}
+  ]},
+  {name: "Maths", questions: [
+    {points:1, text:"2+2=?", media:null},
+    {points:3, text:"Résoudre x²-4=0", media:null},
+    {points:5, text:"Démontrer le théorème de Pythagore.", media:null}
+  ]},
+  {name: "Technologie", questions: [
+    {points:1, text:"Inventeur de l'ordinateur ?", media:null},
+    {points:3, text:"Identifiez ce gadget.", media:"video.mp4"},
+    {points:5, text:"Expliquez l'IA.", media:null}
+  ]},
+  {name: "Art", questions: [
+    {points:1, text:"Peintre de la Mona Lisa ?", media:null},
+    {points:3, text:"Écoutez ce morceau et devinez le compositeur.", media:"audio.mp3"},
+    {points:5, text:"Analyse de ce tableau.", media:null}
+  ]},
+  {name: "Sport", questions: [
+    {points:1, text:"Combien de joueurs au foot ?", media:null},
+    {points:3, text:"Montrez ce mouvement sportif.", media:"video.mp4"},
+    {points:5, text:"Historique des JO modernes.", media:null}
+  ]},
+  {name: "Cinéma", questions: [
+    {points:1, text:"Réalisateur de Star Wars ?", media:null},
+    {points:3, text:"D'où vient ce clip ?", media:"video.mp4"},
+    {points:5, text:"Analyse d'un film culte.", media:null}
+  ]},
+  {name: "Musique", questions: [
+    {points:1, text:"Chanteur de cette chanson ?", media:null},
+    {points:3, text:"Écoutez ce morceau.", media:"audio.mp3"},
+    {points:5, text:"Histoire du jazz.", media:null}
+  ]}
+];
+
+let currentTeam = 1;
+let score1 = 0;
+let score2 = 0;
+
+function updateCurrentTeamDisplay() {
+  document.getElementById('currentTeamText').innerText = currentTeam;
+}
+
+function nextTeam(){
+  currentTeam = currentTeam === 1 ? 2 : 1;
+  updateCurrentTeamDisplay();
+}
+
+let startingTeam = parseInt(prompt("Quelle équipe commence ? (1 ou 2)", "1"));
+if (startingTeam === 2) currentTeam = 2;
+else currentTeam = 1;
+
+updateCurrentTeamDisplay(); //Quelle équipe joue actuellement
+
+const board = document.getElementById('board');
+const modal = document.getElementById('modal');
+const closeModal = document.getElementById('closeModal');
+const modalCategory = document.getElementById('modalCategory');
+const modalText = document.getElementById('modalText');
+const modalMedia = document.getElementById('modalMedia');
+const correctBtn = document.getElementById('correctBtn');
+const wrongBtn = document.getElementById('wrongBtn');
+
+// Générer le plateau correctement par ligne (difficulté) puis par colonne (catégorie)
+for(let qIndex = 0; qIndex < 3; qIndex++){ // pour chaque niveau de points
+  categories.forEach((cat, catIndex) => {
+    const question = cat.questions[qIndex];
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    cell.dataset.cat = catIndex;
+    cell.dataset.q = qIndex;
+    cell.innerText = question.points;
+    cell.addEventListener('click', () => openModal(catIndex, qIndex, cell));
+    board.appendChild(cell);
+  });
+}
+
+
+function openModal(catIndex, qIndex, cell) {
+  const question = categories[catIndex].questions[qIndex];
+  modalCategory.innerText = categories[catIndex].name + ' (' + question.points + ' pts)';
+  modalText.innerText = question.text;
+  modalMedia.innerHTML = '';
+  if(question.media){
+    if(question.media.endsWith('.mp3')){
+      modalMedia.innerHTML = `<audio controls src='${question.media}'></audio>`;
+    } else if(question.media.endsWith('.mp4')){
+      modalMedia.innerHTML = `<video controls width='100%' src='${question.media}'></video>`;
+    }
+  }
+
+  modal.style.display = 'flex';
+
+  // Boutons
+  correctBtn.onclick = () => { addPoints(question.points); closeModalFunc(cell); };
+  wrongBtn.onclick = () => { nextTeam(); closeModalFunc(cell); };
+}
+
+function closeModalFunc(cell){
+  modal.style.display = 'none';
+  cell.classList.add('used');
+  cell.removeEventListener('click', () => {});
+}
+
+function addPoints(points){
+  if(currentTeam===1){ score1 += points; document.getElementById('score1').innerText = score1; }
+  else { score2 += points; document.getElementById('score2').innerText = score2; }
+  nextTeam();
+}
+
+closeModal.onclick = () => { modal.style.display='none'; };
+window.onclick = (e) => { if(e.target==modal) modal.style.display='none'; };
+</script>
+
+</body>
+</html>
